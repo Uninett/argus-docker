@@ -1,5 +1,5 @@
 x-argus: &argus-service
-  image: ghcr.io/uninett/argus:2.9.1
+  image: ghcr.io/uninett/argus:2.10.2
   environment:
     - SECRET_KEY=${SECRET_KEY}
     - TIME_ZONE=${TIME_ZONE}
