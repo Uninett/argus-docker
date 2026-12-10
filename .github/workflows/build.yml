@@ -1,14 +1,43 @@
-name: Build Docker Compose environment
+name: Smoke test Docker Compose environment
 on: [push, pull_request]
 
+# Nothing in docker-compose.yml is built locally; every service runs a
+# pre-built image. So instead of "docker compose build" (a no-op), this
+# actually starts the stack and checks that it comes up healthy.
 jobs:
-  build:
-    name: Build docker-compose.yml
+  smoke-test:
+    name: Start stack and check health
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: docker compose build
+      - name: Validate compose file
+        run: docker compose config --quiet
+
+      # Separate from "up" so a bad image tag fails with an obvious message.
+      - name: Pull images
+        run: docker compose pull
+
+      # --wait blocks until every service with a healthcheck reports healthy.
+      # The api healthcheck only passes once all migrations have run.
+      - name: Start stack
+        run: docker compose up --detach --wait --wait-timeout 300
+
+      - name: Check that Argus answers HTTP requests
+        run: >-
+          curl --fail --silent --show-error --location
+          --retry 5 --retry-connrefused --output /dev/null
+          http://localhost:8000/
+
+      - name: Check that the task queue worker is still running
         run: |
-          docker compose build
+          test "$(docker compose ps --status running --quiet db-task-queue)"
+
+      - name: Show service logs
+        if: always()
+        run: docker compose logs
+
+      - name: Tear down
+        if: always()
+        run: docker compose down --volumes
