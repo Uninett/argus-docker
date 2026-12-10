@@ -7,7 +7,7 @@ on:
 jobs:
   change-dockerfile-on-release:
     runs-on: ubuntu-latest
-    if: ${{ github.event.client_payload.repository }} == "Argus"
+    if: github.event.client_payload.repository == 'Argus'
     permissions: 
       contents: write
       pull-requests: write
