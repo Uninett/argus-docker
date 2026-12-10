@@ -1,5 +1,9 @@
 name: Smoke test Docker Compose environment
-on: [push, pull_request]
+# Pushes to PR branches are already covered by the pull_request trigger.
+on:
+  push:
+    branches: [master]
+  pull_request:
 
 # Nothing in docker-compose.yml is built locally; every service runs a
 # pre-built image. So instead of "docker compose build" (a no-op), this
